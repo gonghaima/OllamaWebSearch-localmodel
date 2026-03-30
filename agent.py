@@ -140,6 +140,7 @@ def run_agent(user_query: str, verbose: bool = False) -> str:
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user",   "content": user_query},
     ]
+    fetch_count = 0
 
     print(f"\n{'─'*60}")
     print(f"  Query: {user_query}")
@@ -165,8 +166,14 @@ def run_agent(user_query: str, verbose: bool = False) -> str:
         # ── No tool calls → final answer ──────────────────────────────────────
         if not tool_calls:
             final = message.get("content", "").strip()
-            if final:
+            if final and fetch_count >= 3:
                 return final
+            elif final and fetch_count < 3:
+                messages.append({
+                    "role": "user",
+                    "content": f"You've only read {fetch_count} page(s). Please fetch at least 3 different URLs before answering."
+                })
+                continue
             # Sometimes the model returns an empty message after tools — retry
             log.warning("Model returned empty content with no tool calls. Retrying...")
             messages.append({
@@ -191,6 +198,9 @@ def run_agent(user_query: str, verbose: bool = False) -> str:
                     args = {}
 
             print(f"  • {name}({', '.join(f'{k}={v!r}' for k, v in args.items())})")
+
+            if name == "fetch_page":
+                fetch_count += 1
 
             result = execute_tool(name, args)
 

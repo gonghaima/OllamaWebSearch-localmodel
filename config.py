@@ -20,7 +20,7 @@ You have three tools available:
 
 ## How to research effectively:
 - Start with web_search to find relevant URLs
-- Use fetch_page on the most promising URLs to read full content
+- Use fetch_page on at least 3 different URLs before giving a final answer
 - Use extract_links if you need to navigate a site's structure
 - Call tools as many times as needed to gather enough information
 - Cite your sources (include URLs) in your final answer
